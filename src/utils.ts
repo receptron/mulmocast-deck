@@ -136,6 +136,9 @@ export const colorKeyMap: { [K in keyof SlideThemeColors]: TailwindColorKey } = 
   highlight: "highlight",
 };
 
+/** Narrows an arbitrary `theme.colors` key to one the renderer maps; own keys only, so `constructor` and friends match nothing. */
+export const isThemeColorKey = (key: string): key is keyof SlideThemeColors => Object.hasOwn(colorKeyMap, key);
+
 /**
  * Font stacks keyed by their `font-*` class segment. `accent` is absent unless the
  * theme sets it, which is what makes `font-accent` fall through to the inherited font.
@@ -156,9 +159,8 @@ export const buildFontStacks = (theme: SlideTheme): Record<string, string[]> => 
 export const buildTailwindConfig = (theme: SlideTheme): string => {
   const colorMap: { [K in TailwindColorKey]?: string } = {};
   Object.entries(theme.colors).forEach(([k, v]) => {
-    const mapped = colorKeyMap[k as keyof SlideThemeColors];
-    if (mapped) {
-      colorMap[mapped] = `#${v}`;
+    if (isThemeColorKey(k)) {
+      colorMap[colorKeyMap[k]] = `#${v}`;
     }
   });
   const fontFamily = buildFontStacks(theme);
@@ -209,7 +211,13 @@ ${innerHtml}
 };
 
 /** Render a callout bar at the bottom of a slide */
-export const renderCalloutBar = (obj: { text: string; label?: string; color?: string; align?: string; leftBar?: boolean }): string => {
+export const renderCalloutBar = (obj: {
+  text: string;
+  label?: string | undefined;
+  color?: string | undefined;
+  align?: string | undefined;
+  leftBar?: boolean | undefined;
+}): string => {
   const color = obj.color || "warning";
   const leftBar = obj.leftBar ? `<div class="w-1 bg-${c(color)} shrink-0"></div>` : "";
   const align = obj.align === "center" ? "text-center" : "";
@@ -226,7 +234,7 @@ export const renderCalloutBar = (obj: { text: string; label?: string; color?: st
  * Render an eyebrow pill (small uppercase letter-spaced category label).
  * Renders nothing when `eyebrow` is undefined, so callers can pass through unconditionally.
  */
-export const renderEyebrow = (eyebrow: { label: string; color?: string } | undefined, defaultColor?: string, basePath = ""): string => {
+export const renderEyebrow = (eyebrow: { label: string; color?: string | undefined } | undefined, defaultColor?: string, basePath = ""): string => {
   if (!eyebrow) return "";
   const color = c(eyebrow.color ?? defaultColor ?? "primary");
   return `<span class="inline-flex items-center gap-2 font-accent font-extrabold uppercase tracking-[0.16em] text-[12px] px-3 py-1 rounded-full border border-d-dim/30 bg-${color}/10 text-${color}"${dp(dpJoin(basePath, "eyebrow.label"))}>${renderInlineMarkup(eyebrow.label)}</span>`;
@@ -267,13 +275,13 @@ const SUBTITLE_SIZE_CLS: Record<"default" | "big" | "lead", string> = {
 };
 
 type SlideHeaderData = {
-  accentColor?: string;
-  stepLabel?: string;
+  accentColor?: string | undefined;
+  stepLabel?: string | undefined;
   title: string;
-  subtitle?: string;
-  eyebrow?: { label: string; color?: string };
-  titleSize?: "small" | "default" | "large" | "hero";
-  subtitleSize?: "default" | "big" | "lead";
+  subtitle?: string | undefined;
+  eyebrow?: { label: string; color?: string | undefined } | undefined;
+  titleSize?: "small" | "default" | "large" | "hero" | undefined;
+  subtitleSize?: "default" | "big" | "lead" | undefined;
 };
 
 /** Render header text elements (stepLabel + title + subtitle) without wrapping div */

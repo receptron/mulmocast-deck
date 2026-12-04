@@ -25,6 +25,7 @@
     "format": "prettier --write '{src,test}/**/*.ts'",
     "knip": "knip",
     "test": "tsx --test ./test/**/test_*.ts",
+    "test:coverage": "node --import tsx --test --experimental-test-coverage --test-coverage-include=\"src/**\" --test-coverage-lines=98 --test-coverage-branches=92 --test-coverage-functions=98 \"./test/**/test_*.ts\"",
     "prepublishOnly": "yarn run build"
   },
   "files": [

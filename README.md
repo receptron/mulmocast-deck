@@ -20,7 +20,7 @@ import { generateSlideHTML, generateSlideFragment, escapeHtml } from "@mulmocast
 
 The package declares an `exports` map. Besides the root it keeps `@mulmocast/deck/lib/<file>.js`
 (with types) resolvable, because existing consumers import modules that way; new code should
-use the root. Paths outside `lib/*.js` — including extensionless ones — are not exported.
+use the root. Apart from `package.json`, paths outside `lib/*.js` (extensionless ones included) are not exported.
 The package is ESM-only and marked `sideEffects: false`.
 
 ## Usage

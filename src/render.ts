@@ -37,11 +37,11 @@ const buildIntroCss = (intro: SlideIntro, staggerMs: number | undefined, scope: 
   if (!useStagger) {
     return `${kf} ${scope}.mulmo-intro{animation:${name} .5s cubic-bezier(.22,.61,.36,1) both}`;
   }
-  const delays: string[] = [];
-  for (let i = 0; i < STAGGER_MAX_ITEMS; i++) {
-    // `:nth-child(n)` is 1-indexed; index i maps to delay i * staggerMs.
-    delays.push(`${scope}.mulmo-stagger [data-mulmo-item-path]:nth-child(${i + 1}){animation-delay:${i * staggerMs}ms}`);
-  }
+  // `:nth-child(n)` is 1-indexed; index i maps to delay i * staggerMs.
+  const delays = Array.from(
+    { length: STAGGER_MAX_ITEMS },
+    (__, i) => `${scope}.mulmo-stagger [data-mulmo-item-path]:nth-child(${i + 1}){animation-delay:${i * staggerMs}ms}`,
+  );
   return `${kf} ${scope}.mulmo-stagger [data-mulmo-item-path]{animation:${name} .5s cubic-bezier(.22,.61,.36,1) both;animation-delay:0ms}${delays.join("")}`;
 };
 

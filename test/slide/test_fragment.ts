@@ -26,10 +26,10 @@ const lightTheme: SlideTheme = {
     highlight: "E11D48",
   },
   fonts: { title: "Georgia", body: "Calibri", mono: "Consolas" },
-} as unknown as SlideTheme;
+};
 
-const darkTheme = { ...lightTheme, colors: { ...lightTheme.colors, bg: "0F172A" } } as unknown as SlideTheme;
-const slide: SlideLayout = { layout: "title", title: "T" } as SlideLayout;
+const darkTheme = { ...lightTheme, colors: { ...lightTheme.colors, bg: "0F172A" } };
+const slide: SlideLayout = { layout: "title", title: "T" };
 const chartSlide = {
   layout: "columns",
   title: "C",
@@ -103,13 +103,17 @@ test("the root element carries the scope class its rules are written against", (
 
 test("every rule in a fragment is confined to its scope class", () => {
   const themed = { ...lightTheme, titleGradient: "linear-gradient(90deg,#fff,#000)", cardStyle: "glass" } as unknown as SlideTheme;
-  const { css } = generateSlideFragment(themed, { ...slide, density: "compact", intro: "fade", staggerMs: 120 } as SlideLayout, {
-    scopeClass: "sc",
-  });
+  const { css } = generateSlideFragment(
+    themed,
+    { ...slide, density: "compact", intro: "fade", staggerMs: 120 },
+    {
+      scopeClass: "sc",
+    },
+  );
   css
     .replace(/@keyframes [a-zA-Z]+\{[^}]*\}[^}]*\}/g, "") // keyframes are global by nature and name-spaced already
     .split("}")
-    .map((r) => r.split("{")[0])
+    .map((r) => r.split("{")[0] ?? "")
     .filter(Boolean)
     .flatMap((sel) => sel.split(","))
     .forEach((sel) => assert.ok(sel.trim().startsWith(".sc"), `unscoped selector: "${sel.trim()}"`));
@@ -118,8 +122,8 @@ test("every rule in a fragment is confined to its scope class", () => {
 test("two slides on one page do not overwrite each other's rules", () => {
   // The bug this API exists to prevent: `.mulmo-intro{...}` is global in a document,
   // so the second slide's preset would win for both.
-  const a = generateSlideFragment(lightTheme, { ...slide, intro: "fade" } as SlideLayout, { scopeClass: "s1" });
-  const b = generateSlideFragment(darkTheme, { ...slide, intro: "zoom-in" } as SlideLayout, { scopeClass: "s2" });
+  const a = generateSlideFragment(lightTheme, { ...slide, intro: "fade" }, { scopeClass: "s1" });
+  const b = generateSlideFragment(darkTheme, { ...slide, intro: "zoom-in" }, { scopeClass: "s2" });
   assert.ok(a.css.includes(".s1.mulmo-intro{animation:mulmoIntroFade"));
   assert.ok(b.css.includes(".s2.mulmo-intro{animation:mulmoIntroZoomIn"));
   assert.ok(!a.css.includes(".s2") && !b.css.includes(".s1"), "neither reaches the other");
@@ -143,7 +147,7 @@ test("scope class is deterministic after resetSlideIdCounter", () => {
 test("fragment body is the document body, modulo the scope class", () => {
   const cases: [SlideTheme, SlideLayout][] = [
     [lightTheme, slide],
-    [lightTheme, { ...slide, density: "compact", intro: "fade" } as SlideLayout],
+    [lightTheme, { ...slide, density: "compact", intro: "fade" }],
     [darkTheme, chartSlide],
     [lightTheme, mermaidSlide],
   ];
@@ -252,6 +256,6 @@ test("buildThemeVars declares every colour, and omits the accent font unless set
   assert.ok(vars.includes("--d-font-body:Calibri,Arial,sans-serif"));
   assert.ok(!vars.includes("--d-font-accent"), "absent accent font must stay absent, so font-accent inherits");
 
-  const withAccent = buildThemeVars({ ...lightTheme, fonts: { ...lightTheme.fonts, accent: "Outfit" } } as unknown as SlideTheme);
+  const withAccent = buildThemeVars({ ...lightTheme, fonts: { ...lightTheme.fonts, accent: "Outfit" } });
   assert.ok(withAccent.includes("--d-font-accent:Outfit,ui-sans-serif,system-ui,sans-serif"));
 });

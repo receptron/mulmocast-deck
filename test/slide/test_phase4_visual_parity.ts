@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert";
 
 import { generateSlideHTML, slideLayoutSchema, type SlideTheme } from "../../src/index.js";
+import { elementAt } from "./element_at.js";
 
 const baseTheme: SlideTheme = {
   colors: {
@@ -31,7 +32,7 @@ test("schema: text block without size still parses (back-compat)", () => {
     columns: [{ title: "A", content: [{ type: "text", value: "hello" }] }],
   });
   if (slide.layout !== "columns") throw new Error("type guard");
-  const block = slide.columns[0].content?.[0];
+  const block = elementAt(slide.columns, 0).content?.[0];
   assert.equal(block?.type, "text");
 });
 

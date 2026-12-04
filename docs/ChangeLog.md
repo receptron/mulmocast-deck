@@ -7,9 +7,17 @@
 - **`package.json` declares an `exports` map and `sideEffects: false`.** The root
   (`@mulmocast/deck`) and `@mulmocast/deck/lib/*.js` (with types) resolve as before, so
   existing deep imports such as `@mulmocast/deck/lib/fragment.js` keep working. Paths outside
-  them — an extensionless `lib/utils`, or any non-`lib` file — are no longer importable; nothing
+  them — an extensionless `lib/utils`, or any non-`lib` file other than `package.json` — are no longer importable; nothing
   in the package was meant to be reached that way. CI now runs `publint` and
   `arethetypeswrong` on the packed tarball.
+
+### Fixed
+
+- **A theme color key named after an `Object.prototype` member emitted a broken CSS variable**
+  (#50, #51). `theme.colors` keys were looked up in an object literal, so `constructor` or
+  `toString` resolved through the prototype chain and `generateSlideFragment` / `buildThemeVars`
+  emitted `--d-function toString() { [native code] }:#123456` (and a matching Tailwind color in
+  `generateSlideHTML`). Keys are now matched with `Object.hasOwn`; real keys render as before.
 
 ## 2.1.0 — 2026-10-13
 

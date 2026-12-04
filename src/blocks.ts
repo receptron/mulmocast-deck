@@ -17,7 +17,7 @@ const TEXT_SIZE_STYLES: Record<TextSize | "default", { fontCls: string; colorCls
 
 // ─── Table cell rendering (shared with layouts/table.ts) ───
 
-export const resolveCellColor = (cellObj: { color?: string }, isRowHeader: boolean): string => {
+export const resolveCellColor = (cellObj: { color?: string | undefined }, isRowHeader: boolean): string => {
   if (cellObj.color) return `text-${c(cellObj.color)}`;
   if (isRowHeader) return "text-d-text";
   return "text-d-muted";

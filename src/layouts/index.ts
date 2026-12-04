@@ -15,6 +15,10 @@ import { layoutManifesto } from "./manifesto.js";
 import { layoutFigure } from "./figure.js";
 import { escapeHtml } from "../utils.js";
 
+/** The `layout` an unrecognised slide claims, read as `slide.layout` would be — callable slides included. */
+const layoutNameOf = (slide: unknown): string =>
+  (typeof slide === "object" || typeof slide === "function") && slide !== null ? String(Reflect.get(slide, "layout")) : "undefined";
+
 /** Render the inner content of a slide (without the wrapper div) */
 export const renderSlideContent = (slide: SlideLayout): string => {
   switch (slide.layout) {
@@ -48,7 +52,7 @@ export const renderSlideContent = (slide: SlideLayout): string => {
       return layoutFigure(slide);
     default: {
       const _exhaustive: never = slide;
-      return `<p class="text-white p-8">Unknown layout: ${escapeHtml(String((_exhaustive as { layout: string }).layout))}</p>`;
+      return `<p class="text-white p-8">Unknown layout: ${escapeHtml(layoutNameOf(_exhaustive))}</p>`;
     }
   }
 };
