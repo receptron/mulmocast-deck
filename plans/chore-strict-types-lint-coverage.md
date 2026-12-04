@@ -25,7 +25,8 @@ receptron/mulmocast-deck#50
 
 - `src` では型アサーション（`as`）と `for` / `for...in` を禁止する。
   - `colorKeyMap[k as ...]` は型ガード `isThemeColorKey`（`Object.hasOwn`）に置き換える。
-  - 網羅性チェックの既定分岐は `layoutNameOf(unknown)` で名前を取り出す。
+  - 網羅性チェックの既定分岐は `layoutNameOf(unknown)` で名前を取り出す。オブジェクトだけでなく関数からも
+    `Reflect.get` で読む（旧実装の `slide.layout` と同じく、関数・Proxy の `get` トラップ・継承したプロパティを拾う）。
   - stagger の遅延は `Array.from` で作る。
 - `src` では `no-unnecessary-condition` / `no-unnecessary-type-conversion` を切る。
   `generateSlideHTML` は入力を検証しないので、型の上では不要に見える `|| []` や `String()` が、
@@ -38,7 +39,7 @@ receptron/mulmocast-deck#50
 
 旧実装（`origin/main` の `src` をそのままビルドしたもの）と新実装を、描画行列の全ケースに加え、
 生成した入力（waterfall の値と合計行の組み合わせ、manifesto の列数の境界と不正値、不明な layout、
-intro と staggerMs の組み合わせ、theme の色に余計なキー）で突き合わせた。シードを変えて複数回回した。
+intro と staggerMs の組み合わせ、theme の色に余計なキー、不明な layout を持つ関数・Proxy・プリミティブ）で突き合わせた。シードを変えて複数回回した。
 
 違いが出るのは、`theme.colors` に `Object.prototype` のメンバ名（`constructor` / `toString` など）を
 キーとして入れた場合だけ:

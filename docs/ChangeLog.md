@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **A theme color key named after an `Object.prototype` member emitted a broken CSS variable**
+  (#50, #51). `theme.colors` keys were looked up in an object literal, so `constructor` or
+  `toString` resolved through the prototype chain and `generateSlideFragment` / `buildThemeVars`
+  emitted `--d-function toString() { [native code] }:#123456` (and a matching Tailwind color in
+  `generateSlideHTML`). Keys are now matched with `Object.hasOwn`; real keys render as before.
+
 ## 2.1.0 — 2026-10-13
 
 ### Added
