@@ -9,10 +9,10 @@ import { escapeHtml, c, generateSlideId, renderInlineMarkup, blockTitle, resolve
  * sub     — smaller, dimmer card footnote.
  */
 const TEXT_SIZE_STYLES: Record<TextSize | "default", { fontCls: string; colorCls?: string }> = {
-  default: { fontCls: "text-[15px]", colorCls: "text-d-muted" },
-  lead: { fontCls: "text-[17px] leading-relaxed", colorCls: "text-d-muted" },
-  big: { fontCls: "text-[19px] leading-snug", colorCls: "text-d-text" },
-  sub: { fontCls: "text-[13px] leading-snug", colorCls: "text-d-dim" },
+  default: { fontCls: "text-[17px]", colorCls: "text-d-muted" },
+  lead: { fontCls: "text-[19px] leading-relaxed", colorCls: "text-d-muted" },
+  big: { fontCls: "text-[22px] leading-snug", colorCls: "text-d-text" },
+  sub: { fontCls: "text-[14px] leading-snug", colorCls: "text-d-dim" },
 };
 
 // ─── Table cell rendering (shared with layouts/table.ts) ───

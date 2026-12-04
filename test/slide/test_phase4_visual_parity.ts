@@ -61,35 +61,35 @@ test("back-compat: minimal slide HTML is unchanged when no Phase 4 fields are se
 
 // ─── text size variants ───
 
-test("text size=lead: text block uses 17px and remains muted", () => {
+test("text size=lead: text block uses 19px and remains muted", () => {
   const slide = slideLayoutSchema.parse({
     layout: "columns",
     title: "T",
     columns: [{ title: "A", content: [{ type: "text", value: "intro paragraph", size: "lead" }] }],
   });
   const html = generateSlideHTML(baseTheme, slide);
-  assert.ok(/text-\[17px\]/.test(html), "lead should use 17px");
+  assert.ok(/text-\[19px\]/.test(html), "lead should use 19px");
 });
 
-test("text size=big: text block uses 19px and full text color", () => {
+test("text size=big: text block uses 22px and full text color", () => {
   const slide = slideLayoutSchema.parse({
     layout: "columns",
     title: "T",
     columns: [{ title: "A", content: [{ type: "text", value: "headline body", size: "big" }] }],
   });
   const html = generateSlideHTML(baseTheme, slide);
-  assert.ok(/text-\[19px\]/.test(html), "big should use 19px");
+  assert.ok(/text-\[22px\]/.test(html), "big should use 22px");
   assert.ok(/text-d-text/.test(html), "big should use full text color");
 });
 
-test("text size=sub: text block uses 13px and dim color", () => {
+test("text size=sub: text block uses 14px and dim color", () => {
   const slide = slideLayoutSchema.parse({
     layout: "columns",
     title: "T",
     columns: [{ title: "A", content: [{ type: "text", value: "card footnote", size: "sub" }] }],
   });
   const html = generateSlideHTML(baseTheme, slide);
-  assert.ok(/text-\[13px\]/.test(html), "sub should use 13px");
+  assert.ok(/text-\[14px\]/.test(html), "sub should use 14px");
   assert.ok(/text-d-dim/.test(html), "sub should use dim color");
 });
 
@@ -105,7 +105,7 @@ test("legacy numeric fontSize still wins over size variant", () => {
 
 // ─── bullets size ───
 
-test("bullets size=big: list uses 19px text", () => {
+test("bullets size=big: list uses 22px text", () => {
   const slide = slideLayoutSchema.parse({
     layout: "columns",
     title: "T",
@@ -117,7 +117,7 @@ test("bullets size=big: list uses 19px text", () => {
     ],
   });
   const html = generateSlideHTML(baseTheme, slide);
-  assert.ok(/text-\[19px\]/.test(html), "block-level size=big should apply to bullets");
+  assert.ok(/text-\[22px\]/.test(html), "block-level size=big should apply to bullets");
 });
 
 test("bullets: per-item size overrides block-level size", () => {
@@ -138,13 +138,13 @@ test("bullets: per-item size overrides block-level size", () => {
     ],
   });
   const html = generateSlideHTML(baseTheme, slide);
-  assert.ok(/text-\[13px\]/.test(html), "per-item size=sub should appear");
-  assert.ok(/text-\[19px\]/.test(html), "block-level size=big still appears for items without their own size");
+  assert.ok(/text-\[14px\]/.test(html), "per-item size=sub should appear");
+  assert.ok(/text-\[22px\]/.test(html), "block-level size=big still appears for items without their own size");
 });
 
 // ─── callout size ───
 
-test("callout size=lead: uses 17px body text", () => {
+test("callout size=lead: uses 19px body text", () => {
   const slide = slideLayoutSchema.parse({
     layout: "columns",
     title: "T",
@@ -156,7 +156,7 @@ test("callout size=lead: uses 17px body text", () => {
     ],
   });
   const html = generateSlideHTML(baseTheme, slide);
-  assert.ok(/text-\[17px\]/.test(html), "callout with size=lead should be 17px");
+  assert.ok(/text-\[19px\]/.test(html), "callout with size=lead should be 19px");
 });
 
 // ─── inline *emphasis* ───

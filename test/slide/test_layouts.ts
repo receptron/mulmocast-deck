@@ -324,8 +324,21 @@ test("timeline: renders connecting line", () => {
     title: "T",
     items: [{ date: "Q1", title: "A" }],
   });
-  assert.ok(html.includes("h-[2px]"));
-  assert.ok(html.includes("bg-d-alt"));
+  // The axis runs through the dot centres, so it shows between the dots instead of sitting under the labels.
+  assert.ok(html.includes("top-[19px] h-[3px] rounded-full bg-d-dim/40"));
+});
+
+test("timeline: a done item shows a check mark, a pending one keeps its coloured inner dot", () => {
+  const html = renderSlideContent({
+    layout: "timeline",
+    title: "T",
+    items: [
+      { date: "Q1", title: "Done", done: true, color: "success" },
+      { date: "Q2", title: "Next", color: "warning" },
+    ],
+  });
+  assert.strictEqual(html.split("&#10003;").length - 1, 1, "exactly one check mark, on the done item");
+  assert.ok(html.includes('<div class="w-4 h-4 rounded-full bg-d-warning"></div>'));
 });
 
 test("timeline: renders done items with filled dot", () => {

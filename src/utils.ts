@@ -210,6 +210,16 @@ ${innerHtml}
 </div>`;
 };
 
+/** A row of equal-height cards, centred vertically in the space under the slide header. */
+export const centeredCardRow = (gapCls: "gap-4" | "gap-5", cardsHtml: string): string =>
+  [
+    `<div class="flex flex-col justify-center px-12 mt-5 pb-8 flex-1 min-h-0">`,
+    `<div class="flex ${gapCls} items-stretch min-h-0">`,
+    cardsHtml,
+    `</div>`,
+    `</div>`,
+  ].join("\n");
+
 /** Render a callout bar at the bottom of a slide */
 export const renderCalloutBar = (obj: {
   text: string;

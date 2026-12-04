@@ -1,5 +1,17 @@
 import type { ColumnsSlide, Card } from "../schema.js";
-import { renderInlineMarkup, c, cardWrap, numBadge, iconSquare, slideHeader, renderOptionalCallout, resolveAccent, renderNumLabel, dp } from "../utils.js";
+import {
+  renderInlineMarkup,
+  c,
+  cardWrap,
+  numBadge,
+  iconSquare,
+  slideHeader,
+  renderOptionalCallout,
+  resolveAccent,
+  renderNumLabel,
+  dp,
+  centeredCardRow,
+} from "../utils.js";
 import { renderCardContentBlocks } from "../blocks.js";
 
 /** An optional label over a large title, the title prefixed with its number label. */
@@ -17,14 +29,14 @@ const renderColumnHeading = (col: Card, accent: string, basePath: string): strin
       `<div class="flex flex-col items-center mb-3">`,
       `  ${iconSquare(col.icon, accent)}`,
       `</div>`,
-      `<h3 class="text-lg font-bold text-d-text text-center font-body"${dpTitle}>${renderInlineMarkup(col.title)}</h3>`,
+      `<h3 class="text-xl font-bold text-d-text text-center font-body"${dpTitle}>${renderInlineMarkup(col.title)}</h3>`,
     ];
   }
   if (col.num != null) {
     return [
       `<div class="flex items-center gap-3 mb-1">`,
       `  ${numBadge(col.num, accent)}`,
-      `  <h3 class="text-lg font-bold text-d-text font-body"${dpTitle}>${renderInlineMarkup(col.title)}</h3>`,
+      `  <h3 class="text-xl font-bold text-d-text font-body"${dpTitle}>${renderInlineMarkup(col.title)}</h3>`,
       `</div>`,
     ];
   }
@@ -61,9 +73,7 @@ export const layoutColumns = (data: ColumnsSlide): string => {
     }
   });
 
-  parts.push(`<div class="flex gap-4 px-12 mt-5 flex-1 min-h-0 items-start">`);
-  parts.push(colElements.join("\n"));
-  parts.push(`</div>`);
+  parts.push(centeredCardRow("gap-4", colElements.join("\n")));
 
   parts.push(renderOptionalCallout(data.callout));
   if (data.bottomText) {
