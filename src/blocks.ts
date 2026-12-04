@@ -37,12 +37,8 @@ export const renderCellValue = (cell: TableCellValue, isRowHeader: boolean): str
   return `<td class="px-4 py-3 text-sm ${colorCls} ${boldCls} font-body border-b border-d-alt">${renderInlineMarkup(cellObj.text)}</td>`;
 };
 
-export const renderTableCore = (headers: string[] | undefined, rows: TableCellValue[][], rowHeaders?: boolean, striped?: boolean): string => {
+const renderTableHead = (headers: string[] | undefined): string[] => {
   const parts: string[] = [];
-  const isStriped = striped !== false;
-
-  parts.push(`<table class="w-full border-collapse">`);
-
   if (headers && headers.length > 0) {
     parts.push(`<thead>`);
     parts.push(`<tr>`);
@@ -52,7 +48,11 @@ export const renderTableCore = (headers: string[] | undefined, rows: TableCellVa
     parts.push(`</tr>`);
     parts.push(`</thead>`);
   }
+  return parts;
+};
 
+const renderTableBody = (rows: TableCellValue[][], rowHeaders: boolean | undefined, isStriped: boolean): string[] => {
+  const parts: string[] = [];
   parts.push(`<tbody>`);
   rows.forEach((row, ri) => {
     const bgCls = isStriped && ri % 2 === 1 ? "bg-d-alt/30" : "";
@@ -64,9 +64,12 @@ export const renderTableCore = (headers: string[] | undefined, rows: TableCellVa
     parts.push(`</tr>`);
   });
   parts.push(`</tbody>`);
+  return parts;
+};
 
-  parts.push(`</table>`);
-  return parts.join("\n");
+export const renderTableCore = (headers: string[] | undefined, rows: TableCellValue[][], rowHeaders?: boolean, striped?: boolean): string => {
+  const isStriped = striped !== false;
+  return [`<table class="w-full border-collapse">`, ...renderTableHead(headers), ...renderTableBody(rows, rowHeaders, isStriped), `</table>`].join("\n");
 };
 
 const renderTableBlock = (block: TableBlock): string => {
@@ -190,30 +193,31 @@ const resolveBulletSize = (block: ContentBlock & { type: "bullets" }, item: Bull
   return block.size ?? "default";
 };
 
+type TextSizeStyle = (typeof TEXT_SIZE_STYLES)[TextSize | "default"];
+
+const renderBulletItem = (block: ContentBlock & { type: "bullets" }, blockStyle: TextSizeStyle, path: string, item: BulletItem, i: number): string => {
+  // Per-item status icon overrides the block-level marker / numbered prefix.
+  const statusIcon = typeof item === "object" && item.icon ? STATUS_ICON_GLYPHS[item.icon] : undefined;
+  const markerHtml = statusIcon
+    ? `<span class="text-${c(statusIcon.color)} font-extrabold shrink-0">${statusIcon.glyph}</span>`
+    : `<span class="text-d-dim shrink-0">${block.ordered ? `${i + 1}.` : escapeHtml(block.icon || "\u2022")}</span>`;
+  const text = bulletItemText(item);
+  const subHtml = renderSubBullets(item);
+  const itemStyle = TEXT_SIZE_STYLES[resolveBulletSize(block, item)];
+  // Emit per-item classes only when they differ from the block-level style so output stays compact in the common case.
+  const itemCls = itemStyle.fontCls === blockStyle.fontCls && itemStyle.colorCls === blockStyle.colorCls ? "" : ` ${itemStyle.fontCls} ${itemStyle.colorCls}`;
+  // For string items, the editable target is `path.items[i]`. For object items, it's `path.items[i].text`.
+  const itemPath = path ? (typeof item === "string" ? `${path}.items[${i}]` : `${path}.items[${i}].text`) : "";
+  // The bullet `<li>` itself carries `data-mulmo-item-path` so editors can drag-reorder; the inner
+  // span keeps `data-mulmo-path` for the text edit target.
+  const itemRoot = path ? `${path}.items[${i}]` : "";
+  return `  <li class="flex flex-col gap-1${itemCls}"${di(itemRoot)}><div class="flex gap-2">${markerHtml}<span${dp(itemPath)}>${renderInlineMarkup(text)}</span></div>${subHtml}</li>`;
+};
+
 const renderBullets = (block: ContentBlock & { type: "bullets" }, path = ""): string => {
   const tag = block.ordered ? "ol" : "ul";
   const blockStyle = TEXT_SIZE_STYLES[block.size ?? "default"];
-  const items = block.items
-    .map((item, i) => {
-      // Per-item status icon overrides the block-level marker / numbered prefix.
-      const statusIcon = typeof item === "object" && item.icon ? STATUS_ICON_GLYPHS[item.icon] : undefined;
-      const markerHtml = statusIcon
-        ? `<span class="text-${c(statusIcon.color)} font-extrabold shrink-0">${statusIcon.glyph}</span>`
-        : `<span class="text-d-dim shrink-0">${block.ordered ? `${i + 1}.` : escapeHtml(block.icon || "\u2022")}</span>`;
-      const text = bulletItemText(item);
-      const subHtml = renderSubBullets(item);
-      const itemStyle = TEXT_SIZE_STYLES[resolveBulletSize(block, item)];
-      // Emit per-item classes only when they differ from the block-level style so output stays compact in the common case.
-      const itemCls =
-        itemStyle.fontCls === blockStyle.fontCls && itemStyle.colorCls === blockStyle.colorCls ? "" : ` ${itemStyle.fontCls} ${itemStyle.colorCls}`;
-      // For string items, the editable target is `path.items[i]`. For object items, it's `path.items[i].text`.
-      const itemPath = path ? (typeof item === "string" ? `${path}.items[${i}]` : `${path}.items[${i}].text`) : "";
-      // The bullet `<li>` itself carries `data-mulmo-item-path` so editors can drag-reorder; the inner
-      // span keeps `data-mulmo-path` for the text edit target.
-      const itemRoot = path ? `${path}.items[${i}]` : "";
-      return `  <li class="flex flex-col gap-1${itemCls}"${di(itemRoot)}><div class="flex gap-2">${markerHtml}<span${dp(itemPath)}>${renderInlineMarkup(text)}</span></div>${subHtml}</li>`;
-    })
-    .join("\n");
+  const items = block.items.map((item, i) => renderBulletItem(block, blockStyle, path, item, i)).join("\n");
   return `<${tag} class="space-y-2 ${blockStyle.fontCls} ${blockStyle.colorCls} font-body">\n${items}\n</${tag}>`;
 };
 

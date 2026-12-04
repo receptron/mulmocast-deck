@@ -2,8 +2,7 @@ import type { ComparisonSlide, ComparisonPanel } from "../schema.js";
 import { renderInlineMarkup, c, accentBar, slideHeader, renderOptionalCallout, resolveAccent, dp } from "../utils.js";
 import { renderContentBlocks } from "../blocks.js";
 
-const buildPanel = (panel: ComparisonPanel, basePath: string): string => {
-  const accent = resolveAccent(panel.accentColor);
+const renderPanelInner = (panel: ComparisonPanel, accent: string, basePath: string): string[] => {
   const inner: string[] = [];
 
   inner.push(`<h3 class="text-xl font-bold text-${c(accent)} font-body"${dp(`${basePath}.title`)}>${renderInlineMarkup(panel.title)}</h3>`);
@@ -17,6 +16,12 @@ const buildPanel = (panel: ComparisonPanel, basePath: string): string => {
   if (panel.footer) {
     inner.push(`<p class="text-sm text-d-dim font-body mt-auto pt-3"${dp(`${basePath}.footer`)}>${renderInlineMarkup(panel.footer)}</p>`);
   }
+  return inner;
+};
+
+const buildPanel = (panel: ComparisonPanel, basePath: string): string => {
+  const accent = resolveAccent(panel.accentColor);
+  const inner = renderPanelInner(panel, accent, basePath);
 
   // Tailwind's arbitrary `flex-[1.5]` works at runtime but stops short of clean class sanitization;
   // emitting `flex-grow` inline keeps the output predictable and avoids depending on JIT mode.

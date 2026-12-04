@@ -8,21 +8,23 @@ const resolveValign = (valign: "top" | "center" | "bottom" | undefined): string 
   return "justify-center";
 };
 
+const renderSplitLabel = (panel: SplitPanel, accent: string, basePath: string): string[] => {
+  if (!panel.label) return [];
+  if (panel.labelBadge) {
+    return [
+      `  <span class="inline-block self-start px-6 py-2.5 rounded-lg bg-${c(accent)} text-lg font-bold text-white font-title mb-4"${dp(`${basePath}.label`)}>${renderInlineMarkup(panel.label)}</span>`,
+    ];
+  }
+  return [`  <p class="text-sm font-bold text-${c(accent)} font-body mb-2"${dp(`${basePath}.label`)}>${renderInlineMarkup(panel.label)}</p>`];
+};
+
 const buildSplitPanel = (panel: SplitPanel, fallbackAccent: string, ratio: number, basePath: string): string => {
   const accent = panel.accentColor || fallbackAccent;
   const bg = panel.dark ? "bg-d-card" : "";
   const vCls = resolveValign(panel.valign);
   const lines: string[] = [];
   lines.push(`<div class="${bg} flex flex-col ${vCls} px-10 py-8" style="flex: ${ratio}">`);
-  if (panel.label) {
-    if (panel.labelBadge) {
-      lines.push(
-        `  <span class="inline-block self-start px-6 py-2.5 rounded-lg bg-${c(accent)} text-lg font-bold text-white font-title mb-4"${dp(`${basePath}.label`)}>${renderInlineMarkup(panel.label)}</span>`,
-      );
-    } else {
-      lines.push(`  <p class="text-sm font-bold text-${c(accent)} font-body mb-2"${dp(`${basePath}.label`)}>${renderInlineMarkup(panel.label)}</p>`);
-    }
-  }
+  lines.push(...renderSplitLabel(panel, accent, basePath));
   if (panel.title) {
     lines.push(`  <h2 class="text-[36px] leading-tight font-title font-bold text-d-text"${dp(`${basePath}.title`)}>${renderInlineMarkup(panel.title)}</h2>`);
   }

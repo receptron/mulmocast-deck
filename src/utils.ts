@@ -360,35 +360,35 @@ const CHART_PLUGIN_CDNS = new Map([
 
 type BlockTypeFlags = { hasChart: boolean; hasMermaid: boolean; chartPlugins: string[] };
 
+/** The present `content` arrays of a slide's cards / panels / cells, in document order. */
+const ownContents = (owners: { content?: ContentBlock[] | undefined }[]): ContentBlock[][] => {
+  const arrays: ContentBlock[][] = [];
+  owners.forEach((owner) => {
+    if (owner.content) arrays.push(owner.content);
+  });
+  return arrays;
+};
+
+const presentContents = (contents: (ContentBlock[] | undefined)[]): ContentBlock[][] => contents.flatMap((content) => (content ? [content] : []));
+
 /** Collect all content block arrays from a slide layout */
 const collectContentArrays = (slide: SlideLayout): ContentBlock[][] => {
-  const arrays: ContentBlock[][] = [];
-  const pushIfPresent = (content: ContentBlock[] | undefined) => {
-    if (content) arrays.push(content);
-  };
   switch (slide.layout) {
     case "columns":
-      slide.columns.forEach((col) => pushIfPresent(col.content));
-      break;
+      return ownContents(slide.columns);
     case "comparison":
-      pushIfPresent(slide.left.content);
-      pushIfPresent(slide.right.content);
-      break;
+      return ownContents([slide.left, slide.right]);
     case "grid":
-      slide.items.forEach((item) => pushIfPresent(item.content));
-      break;
+      return ownContents(slide.items);
     case "split":
-      pushIfPresent(slide.left?.content);
-      pushIfPresent(slide.right?.content);
-      break;
+      return presentContents([slide.left?.content, slide.right?.content]);
     case "matrix":
-      slide.cells.forEach((cell) => pushIfPresent(cell.content));
-      break;
+      return ownContents(slide.cells);
     case "figure":
-      pushIfPresent([slide.figure]);
-      break;
+      return [[slide.figure]];
+    default:
+      return [];
   }
-  return arrays;
 };
 
 /** Collect chart type from a chart block */
@@ -400,25 +400,20 @@ const collectChartPlugin = (block: ContentBlock, plugins: Set<string>): void => 
   }
 };
 
+/** Every block a slide carries, a section's inner blocks right after the section itself. */
+const flattenBlocks = (arrays: ContentBlock[][]): ContentBlock[] =>
+  arrays.flatMap((blocks) => blocks.flatMap((block) => (block.type === "section" && block.content ? [block, ...block.content] : [block])));
+
 /** Detect whether chart or mermaid content blocks exist in a slide */
 export const detectBlockTypes = (slide: SlideLayout): BlockTypeFlags => {
-  const arrays = collectContentArrays(slide);
-  let hasChart = false;
-  let hasMermaid = false;
+  const blocks = flattenBlocks(collectContentArrays(slide));
   const plugins = new Set<string>();
-  arrays.forEach((blocks) => {
-    blocks.forEach((block) => {
-      if (block.type === "chart") hasChart = true;
-      if (block.type === "mermaid") hasMermaid = true;
-      collectChartPlugin(block, plugins);
-      if (block.type === "section" && block.content) {
-        block.content.forEach((inner) => {
-          if (inner.type === "chart") hasChart = true;
-          if (inner.type === "mermaid") hasMermaid = true;
-          collectChartPlugin(inner, plugins);
-        });
-      }
-    });
+  blocks.forEach((block) => {
+    collectChartPlugin(block, plugins);
   });
-  return { hasChart, hasMermaid, chartPlugins: [...plugins] };
+  return {
+    hasChart: blocks.some((block) => block.type === "chart"),
+    hasMermaid: blocks.some((block) => block.type === "mermaid"),
+    chartPlugins: [...plugins],
+  };
 };
