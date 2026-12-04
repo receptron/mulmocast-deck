@@ -108,8 +108,8 @@ export type RenderCase = {
   tag: string;
   theme: SlideTheme;
   slide: SlideLayout;
-  reference?: string;
-  branding?: ResolvedBranding;
+  reference?: string | undefined;
+  branding?: ResolvedBranding | undefined;
 };
 
 const mkTheme = (tg?: string, cs?: string, bg?: string, af?: string): SlideTheme =>
@@ -162,7 +162,7 @@ const buildMatrix = (): RenderCase[] => {
             cases.push({
               tag: `B:layout=${(base as { layout: string }).layout},b=${bi},r=${ri},s=${si},g=${gi}`,
               theme: mkTheme(gi ? SAFE_GRAD : undefined, si % 2 ? "glass" : undefined, tbg, undefined),
-              slide: { ...base, ...(sv ? { style: sv } : {}), ...(si % 3 === 0 ? { density: "compact" } : {}) } as SlideLayout,
+              slide: { ...base, ...(sv ? { style: sv } : {}), ...(si % 3 === 0 ? { density: "compact" } : {}) },
               reference: r,
               branding: b,
             });

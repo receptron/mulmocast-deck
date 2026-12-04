@@ -1,5 +1,5 @@
 import type { SlideTheme } from "./schema.js";
-import { colorKeyMap, buildFontStacks, sanitizeHex, type TailwindColorKey } from "./utils.js";
+import { colorKeyMap, isThemeColorKey, buildFontStacks, sanitizeHex, type TailwindColorKey } from "./utils.js";
 
 /**
  * The `d-*` utilities exist only because `generateSlideHTML` registers them with the
@@ -70,8 +70,7 @@ export const slideUtilityCss: string = [...colorRules(), ...alphaRules(), ...fon
 export const buildThemeVars = (theme: SlideTheme): string => {
   const decls: string[] = [];
   Object.entries(theme.colors).forEach(([field, hex]) => {
-    const seg = colorKeyMap[field as keyof typeof colorKeyMap];
-    if (seg) decls.push(`--d-${seg}:#${sanitizeHex(hex)}`);
+    if (isThemeColorKey(field)) decls.push(`--d-${colorKeyMap[field]}:#${sanitizeHex(hex)}`);
   });
   Object.entries(buildFontStacks(theme)).forEach(([seg, stack]) => decls.push(`--d-font-${seg}:${stack.join(",")}`));
   return decls.join(";");

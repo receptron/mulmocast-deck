@@ -19,6 +19,7 @@ const buildManifestoCard = (line: ManifestoLine, slideAccent: string | undefined
 };
 
 const DEFAULT_COLUMNS = 2;
+const DEFAULT_GRID_COLS_CLASS = "grid-cols-2";
 const MAX_COLUMNS = 4;
 
 const gridColsClass = (columns: number): string => {
@@ -29,7 +30,7 @@ const gridColsClass = (columns: number): string => {
     3: "grid-cols-3",
     4: "grid-cols-4",
   };
-  return cls[columns] || cls[DEFAULT_COLUMNS];
+  return cls[columns] ?? DEFAULT_GRID_COLS_CLASS;
 };
 
 export const layoutManifesto = (data: ManifestoSlide): string => {

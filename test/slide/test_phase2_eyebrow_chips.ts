@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert";
 
 import { generateSlideHTML, slideLayoutSchema, type SlideTheme } from "../../src/index.js";
+import { elementAt } from "./element_at.js";
 
 const baseTheme: SlideTheme = {
   colors: {
@@ -38,7 +39,7 @@ test("schema: stats item parses without numLabel (back-compat)", () => {
     stats: [{ value: "1", label: "A" }],
   });
   if (slide.layout !== "stats") throw new Error("type guard");
-  assert.equal(slide.stats[0].numLabel, undefined);
+  assert.equal(elementAt(slide.stats, 0).numLabel, undefined);
 });
 
 test("schema: card in columns parses without numLabel (back-compat)", () => {
@@ -48,7 +49,7 @@ test("schema: card in columns parses without numLabel (back-compat)", () => {
     columns: [{ title: "A" }],
   });
   if (slide.layout !== "columns") throw new Error("type guard");
-  assert.equal(slide.columns[0].numLabel, undefined);
+  assert.equal(elementAt(slide.columns, 0).numLabel, undefined);
 });
 
 // ─── eyebrow (shared across all layouts that use slideHeader / centeredSlideHeader) ───

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert";
 
 import { generateSlideHTML, renderInlineMarkup, slideLayoutSchema, type SlideLayout, type SlideTheme } from "../../src/index.js";
+import { elementAt } from "./element_at.js";
 
 // The `data-mulmo-path` contract: a marked element's content IS the stored value, rendered.
 // An editor reads that element's innerHTML back into the value, so anything the renderer adds
@@ -48,9 +49,9 @@ type Marker = { path: string; content: string };
 const markersIn = (html: string): Marker[] => {
   const found: Marker[] = [];
   for (const match of html.matchAll(MARKER)) {
-    const start = (match.index ?? 0) + match[0].length;
+    const start = match.index + match[0].length;
     const next = html.indexOf("<", start);
-    found.push({ path: match[2], content: html.slice(start, next < 0 ? undefined : next) });
+    found.push({ path: elementAt(match, 2), content: html.slice(start, next < 0 ? undefined : next) });
   }
   return found;
 };
