@@ -52,9 +52,9 @@ test("text: renders large font size with text-xl", () => {
   assert.ok(html.includes("text-xl"));
 });
 
-test("text: renders normal font size with text-[15px]", () => {
+test("text: renders normal font size with text-[17px]", () => {
   const html = renderContentBlock({ type: "text", value: "Normal", fontSize: 14 });
-  assert.ok(html.includes("text-[15px]"));
+  assert.ok(html.includes("text-[17px]"));
 });
 
 test("text: escapes HTML entities", () => {

@@ -37,6 +37,7 @@ const ALPHA_VARIANTS: [prefix: string, segment: TailwindColorKey | "*", percent:
   ["bg", "alt", 30],
   ["bg", "card", 40],
   ["border", "dim", 30],
+  ["bg", "dim", 40],
   // renderEyebrow builds `bg-${c(color)}/10`, so the colour is only known at runtime.
   ["bg", "*", 10],
 ];

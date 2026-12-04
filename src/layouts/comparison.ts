@@ -1,11 +1,11 @@
 import type { ComparisonSlide, ComparisonPanel } from "../schema.js";
-import { renderInlineMarkup, c, accentBar, slideHeader, renderOptionalCallout, resolveAccent, dp } from "../utils.js";
+import { renderInlineMarkup, c, accentBar, slideHeader, renderOptionalCallout, resolveAccent, dp, centeredCardRow } from "../utils.js";
 import { renderContentBlocks } from "../blocks.js";
 
 const renderPanelInner = (panel: ComparisonPanel, accent: string, basePath: string): string[] => {
   const inner: string[] = [];
 
-  inner.push(`<h3 class="text-xl font-bold text-${c(accent)} font-body"${dp(`${basePath}.title`)}>${renderInlineMarkup(panel.title)}</h3>`);
+  inner.push(`<h3 class="text-2xl font-bold text-${c(accent)} font-body"${dp(`${basePath}.title`)}>${renderInlineMarkup(panel.title)}</h3>`);
 
   if (panel.content) {
     inner.push(`<div class="mt-5 space-y-4 flex-1 min-h-0 overflow-auto flex flex-col">`);
@@ -46,10 +46,7 @@ ${inner.join("\n")}
 export const layoutComparison = (data: ComparisonSlide): string => {
   const parts: string[] = [slideHeader(data)];
 
-  parts.push(`<div class="flex gap-5 px-12 mt-5 flex-1 min-h-0 items-start">`);
-  parts.push(buildPanel(data.left, "left"));
-  parts.push(buildPanel(data.right, "right"));
-  parts.push(`</div>`);
+  parts.push(centeredCardRow("gap-5", [buildPanel(data.left, "left"), buildPanel(data.right, "right")].join("\n")));
 
   parts.push(renderOptionalCallout(data.callout));
 

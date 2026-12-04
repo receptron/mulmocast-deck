@@ -2,13 +2,31 @@
 
 ## Unreleased
 
-### Changed
+### Changed — default look (breaking for anyone pinning rendered output)
+
+- **Card rows in `columns` and `comparison` are equal-height and centred vertically** (#56).
+  Rows used `items-start`, so cards of different lengths had ragged heights and sat directly under
+  the header with the lower half of the slide empty. Cards now share the tallest card's height and
+  the row is centred in the space below the header, as `grid` already does.
+- **Larger content-block type scale** (#56). Text, bullets and callouts: default `15px → 17px`,
+  `lead 17 → 19`, `big 19 → 22`, `sub 13 → 14`; card headings in `columns` (`text-lg → text-xl`)
+  and `comparison` (`text-xl → text-2xl`) step up with them. `density: "compact"` still forces
+  its smaller sizes, and is the remedy for a slide that no longer fits: a slide whose content is
+  taller than the frame overflows past its bottom edge, as it did before, but now with less content.
+- **Timeline axis is visible, and done items show a check mark** (#56). The axis sat below the
+  dots, behind the date labels; it now runs through the dot centres (`bg-d-dim/40`). A done item's
+  centre was painted with the text color; it is now a check mark in the background color.
+- `slideUtilityCss` gains `.bg-d-dim\/40`, used by the timeline axis in fragments.
+
+Migration: no API changes. Snapshot or golden tests of rendered HTML will need re-recording.
+
+### Changed — packaging
 
 - **`package.json` declares an `exports` map and `sideEffects: false`.** The root
   (`@mulmocast/deck`) and `@mulmocast/deck/lib/*.js` (with types) resolve as before, so
   existing deep imports such as `@mulmocast/deck/lib/fragment.js` keep working. Paths outside
-  them — an extensionless `lib/utils`, or any non-`lib` file other than `package.json` — are no longer importable; nothing
-  in the package was meant to be reached that way. CI now runs `publint` and
+  them — an extensionless `lib/utils`, or any non-`lib` file other than `package.json` — are no
+  longer importable; nothing in the package was meant to be reached that way. CI now runs `publint` and
   `arethetypeswrong` on the packed tarball.
 
 ### Fixed
