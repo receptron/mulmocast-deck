@@ -10,6 +10,19 @@ A `SlideLayout` JSON object describes a single semantic slide (e.g. `stats`, `co
 yarn add @mulmocast/deck
 ```
 
+### Imports
+
+Import from the package root — everything public is exported there:
+
+```ts
+import { generateSlideHTML, generateSlideFragment, escapeHtml } from "@mulmocast/deck";
+```
+
+The package declares an `exports` map. Besides the root it keeps `@mulmocast/deck/lib/<file>.js`
+(with types) resolvable, because existing consumers import modules that way; new code should
+use the root. Paths outside `lib/*.js` — including extensionless ones — are not exported.
+The package is ESM-only and marked `sideEffects: false`.
+
 ## Usage
 
 ```ts

@@ -4,11 +4,24 @@
   "description": "MulmoCast deck DSL: JSON-described semantic slide layouts (stats, comparison, timeline, ...) rendered to Tailwind-based HTML",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./lib/*.js": {
+      "types": "./lib/*.d.ts",
+      "default": "./lib/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
   "type": "module",
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "lint": "eslint src test",
+    "lint:package": "publint --strict --pack npm && attw --pack . --profile esm-only",
     "format": "prettier --write '{src,test}/**/*.ts'",
     "knip": "knip",
     "test": "tsx --test ./test/**/test_*.ts",
@@ -21,6 +34,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.11",
     "eslint": "^10.16.0",
@@ -29,6 +43,7 @@
     "globals": "^17.15.0",
     "knip": "^6.51.1",
     "prettier": "^3.10.2",
+    "publint": "^0.3.25",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0"

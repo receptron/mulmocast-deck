@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **`package.json` declares an `exports` map and `sideEffects: false`.** The root
+  (`@mulmocast/deck`) and `@mulmocast/deck/lib/*.js` (with types) resolve as before, so
+  existing deep imports such as `@mulmocast/deck/lib/fragment.js` keep working. Paths outside
+  them — an extensionless `lib/utils`, or any non-`lib` file — are no longer importable; nothing
+  in the package was meant to be reached that way. CI now runs `publint` and
+  `arethetypeswrong` on the packed tarball.
+
 ## 2.1.0 — 2026-10-13
 
 ### Added
