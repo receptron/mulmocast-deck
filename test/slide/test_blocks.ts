@@ -4,6 +4,7 @@ import { renderContentBlock, renderContentBlocks } from "../../src/blocks.js";
 import { resetSlideIdCounter, renderInlineMarkup } from "../../src/utils.js";
 import { generateSlideHTML } from "../../src/render.js";
 import { renderMatrix } from "./render_matrix.js";
+import { elementAt } from "./element_at.js";
 
 // ═══════════════════════════════════════════════════════════
 // text block
@@ -312,7 +313,7 @@ test("chart: omits title element when not provided", () => {
 test("chart: the document's driver disables animation for Puppeteer rendering", () => {
   resetSlideIdCounter();
   // Any theme will do; borrow the matrix's rather than inventing a second fixture.
-  const html = generateSlideHTML(renderMatrix[0].theme, {
+  const html = generateSlideHTML(elementAt(renderMatrix, 0).theme, {
     layout: "split",
     left: { content: [{ type: "chart", chartData: { type: "bar", data: {} } }] },
     right: { content: [] },

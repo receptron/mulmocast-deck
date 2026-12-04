@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert";
 import { generateSlideHTML } from "../../src/render.js";
 import type { SlideTheme, SlideLayout } from "../../src/schema.js";
+import { elementAt } from "./element_at.js";
 
 const theme: SlideTheme = {
   colors: {
@@ -20,9 +21,9 @@ const theme: SlideTheme = {
     highlight: "EC4899",
   },
   fonts: { title: "Georgia", body: "Calibri", mono: "Consolas" },
-} as unknown as SlideTheme;
+};
 
-const slide: SlideLayout = { layout: "title", title: "T" } as SlideLayout;
+const slide: SlideLayout = { layout: "title", title: "T" };
 
 /**
  * The optional rule sets, in document order. The first `<style>` is the fixed
@@ -30,8 +31,8 @@ const slide: SlideLayout = { layout: "title", title: "T" } as SlideLayout;
  */
 const optionalStyles = (html: string): string[] => (html.match(/<style>[\s\S]*?<\/style>/g) ?? []).slice(1).map((s) => s.slice(7, -8));
 
-const withTheme = (extra: Record<string, unknown>): SlideTheme => ({ ...theme, ...extra }) as unknown as SlideTheme;
-const withSlide = (extra: Record<string, unknown>): SlideLayout => ({ ...slide, ...extra }) as unknown as SlideLayout;
+const withTheme = (extra: Record<string, unknown>): SlideTheme => ({ ...theme, ...extra });
+const withSlide = (extra: Record<string, unknown>): SlideLayout => ({ ...slide, ...extra });
 
 // ═══════════════════════════════════════════════════════════
 // Exact CSS each optional rule set emits.
@@ -83,11 +84,11 @@ test("intro without stagger: emits keyframes plus one whole-slide rule", () => {
 });
 
 test("intro with stagger: 40 nth-child delays at i * staggerMs, and no whole-slide rule", () => {
-  const [css] = optionalStyles(generateSlideHTML(theme, withSlide({ intro: "fade", staggerMs: 120 })));
+  const css = elementAt(optionalStyles(generateSlideHTML(theme, withSlide({ intro: "fade", staggerMs: 120 }))), 0);
   assert.ok(css.startsWith("@keyframes mulmoIntroFade{"), "keyframes come first");
   assert.ok(!css.includes(".mulmo-intro{"), "stagger replaces the whole-slide animation rather than compounding with it");
 
-  const delays = [...css.matchAll(/:nth-child\((\d+)\)\{animation-delay:(-?\d+)ms\}/g)].map(([, n, ms]) => [Number(n), Number(ms)]);
+  const delays = [...css.matchAll(/:nth-child\((\d+)\)\{animation-delay:(-?\d+)ms\}/g)].map(([, n, ms]) => [Number(n), Number(ms)] as const);
   assert.strictEqual(delays.length, 40, "one rule per staggered item, capped at STAGGER_MAX_ITEMS");
   // `:nth-child(n)` is 1-indexed and index i maps to i * staggerMs, so child n waits (n-1) * staggerMs.
   delays.forEach(([n, ms]) => assert.strictEqual(ms, (n - 1) * 120, `child ${n}`));
@@ -106,12 +107,12 @@ test("density / cardGlass / intro rules are all anchored to their marker class",
     ["stagger", ".mulmo-stagger", theme, withSlide({ intro: "fade", staggerMs: 120 })],
   ];
   anchored.forEach(([name, marker, t, s]) => {
-    const [css] = optionalStyles(generateSlideHTML(t, s));
+    const css = elementAt(optionalStyles(generateSlideHTML(t, s)), 0);
     // Drop the @keyframes prelude; what remains must be selectors, every one anchored.
     const rules = css.replace(/^@keyframes [^}]*\}[^}]*\}\s*/, "");
     rules
       .split("}")
-      .map((r) => r.split("{")[0])
+      .map((r) => r.split("{")[0] ?? "")
       .filter(Boolean)
       .flatMap((sel) => sel.split(","))
       .forEach((sel) => assert.ok(sel.trim().startsWith(marker), `${name}: selector "${sel}" is not anchored to ${marker}`));
@@ -122,7 +123,7 @@ test("titleGradient is NOT anchored — it targets h1 globally", () => {
   // Deliberate: with one slide per document there is nothing to collide with.
   // Two slides on one page is a different story, and is what generateSlideFragment
   // has to solve. Pinned so that stops being an accident.
-  const [css] = optionalStyles(generateSlideHTML(withTheme({ titleGradient: "linear-gradient(90deg,#fff,#000)" }), slide));
+  const css = elementAt(optionalStyles(generateSlideHTML(withTheme({ titleGradient: "linear-gradient(90deg,#fff,#000)" }), slide)), 0);
   assert.ok(css.startsWith("h1."), "unscoped h1 selector");
 });
 

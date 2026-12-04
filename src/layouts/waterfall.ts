@@ -15,14 +15,13 @@ export const layoutWaterfall = (data: WaterfallSlide): string => {
 
   parts.push(`<div class="flex gap-1 px-12 mt-4 flex-1" style="min-height: 0">`);
 
-  items.forEach((item, i) => {
-    const pos = positions[i];
+  positions.forEach(({ item, top, bottom }, i) => {
     const isTotal = item.isTotal ?? false;
     const isPositive = item.value >= 0;
     const color = resolveBarColor(item.color, isTotal, isPositive);
 
-    const bottomPct = ((pos.bottom - globalMin) / range) * CHART_HEIGHT_PCT;
-    const heightPct = Math.max(((pos.top - pos.bottom) / range) * CHART_HEIGHT_PCT, 1.5);
+    const bottomPct = ((bottom - globalMin) / range) * CHART_HEIGHT_PCT;
+    const heightPct = Math.max(((top - bottom) / range) * CHART_HEIGHT_PCT, 1.5);
     const topOfBar = bottomPct + heightPct;
     const labelTopPct = 100 - topOfBar;
     const formattedValue = formatValue(item.value, data.unit, isTotal);
@@ -49,21 +48,22 @@ export const layoutWaterfall = (data: WaterfallSlide): string => {
   return parts.join("\n");
 };
 
-type WaterfallPosition = { top: number; bottom: number };
+type WaterfallItem = WaterfallSlide["items"][number];
+type WaterfallPosition = { item: WaterfallItem; top: number; bottom: number };
 
 const buildWaterfallPositions = (items: WaterfallSlide["items"]): WaterfallPosition[] => {
   let runningTotal = 0;
   return items.map((item) => {
     if (item.isTotal) {
       runningTotal = item.value;
-      return { top: Math.max(item.value, 0), bottom: Math.min(item.value, 0) };
+      return { item, top: Math.max(item.value, 0), bottom: Math.min(item.value, 0) };
     }
     const prevTotal = runningTotal;
     runningTotal += item.value;
     if (item.value >= 0) {
-      return { top: runningTotal, bottom: prevTotal };
+      return { item, top: runningTotal, bottom: prevTotal };
     }
-    return { top: prevTotal, bottom: runningTotal };
+    return { item, top: prevTotal, bottom: runningTotal };
   });
 };
 

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert";
 
 import { generateSlideHTML, slideLayoutSchema, type SlideTheme } from "../../src/index.js";
+import { elementAt } from "./element_at.js";
 
 const baseTheme: SlideTheme = {
   colors: {
@@ -42,7 +43,7 @@ test("schema: grid item without span still parses (back-compat)", () => {
     items: [{ title: "A" }],
   });
   if (slide.layout !== "grid") throw new Error("type guard");
-  assert.equal(slide.items[0].span, undefined);
+  assert.equal(elementAt(slide.items, 0).span, undefined);
 });
 
 test("schema: slide without titleSize still parses (back-compat)", () => {

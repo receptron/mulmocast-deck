@@ -32,3 +32,7 @@ jobs:
       - run: yarn run typecheck
       - run: yarn run build
       - run: yarn run test
+        if: ${{ !(matrix.os == 'ubuntu-latest' && matrix.node-version == '24.x') }}
+      - name: Test with coverage thresholds
+        run: yarn run test:coverage
+        if: ${{ matrix.os == 'ubuntu-latest' && matrix.node-version == '24.x' }}
