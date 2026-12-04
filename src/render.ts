@@ -190,6 +190,86 @@ const renderBrandingLogo = (branding: ResolvedBranding): string => {
   return `<img class="absolute ${posClasses} z-10" src="${dataUrl}" width="${width}" alt="" style="pointer-events:none">`;
 };
 
+type SlideStyleData = SlideLayout["style"];
+
+/**
+ * Background resolution priority (any new field is optional; when absent the output is byte-identical to pre-extension behavior):
+ *   slide.style.bgGradient > theme.bgGradient > slide.style.bgColor > theme.colors.bg (via `bg-d-bg` class).
+ * hasBgOpacity (branding bg image with custom opacity) still suppresses background styling, as before.
+ */
+const resolveSlideBackground = (
+  theme: SlideTheme,
+  slideStyle: SlideStyleData,
+  branding: ResolvedBranding | undefined,
+): { bgCls: string; inlineStyle: string } => {
+  const hasBgOpacity = branding?.backgroundImage?.bgOpacity !== undefined;
+  if (hasBgOpacity) return { bgCls: "", inlineStyle: "" };
+  const slideBgGradient = slideStyle?.bgGradient && isSafeCssBackground(slideStyle.bgGradient) ? slideStyle.bgGradient : undefined;
+  const themeBgGradient = !slideBgGradient && theme.bgGradient && isSafeCssBackground(theme.bgGradient) ? theme.bgGradient : undefined;
+  const bgGradient = slideBgGradient ?? themeBgGradient;
+  if (bgGradient) return { bgCls: "", inlineStyle: ` style="background:${bgGradient}"` };
+  if (slideStyle?.bgColor) return { bgCls: "", inlineStyle: ` style="background-color:#${sanitizeHex(slideStyle.bgColor)}"` };
+  return { bgCls: "bg-d-bg", inlineStyle: "" };
+};
+
+/**
+ * Density, card style and intro classes on the slide root. Without `staggerMs`, the whole slide animates as
+ * one block via `.mulmo-intro` on the slide root. With `staggerMs`, items in list-based layouts
+ * (anything with [data-mulmo-item-path]) animate sequentially via `.mulmo-stagger` + nth-child
+ * delays; the slide root itself stays static so the two animations don't compound.
+ */
+const slideModifierClasses = (theme: SlideTheme, slide: SlideLayout): string => {
+  const densityCls = slide.density === "compact" ? " density-compact" : "";
+  const cardStyleCls = theme.cardStyle === "glass" ? " card-glass" : "";
+  const useStagger = slide.intro && slide.staggerMs !== undefined && slide.staggerMs > 0;
+  const introCls = !slide.intro ? "" : useStagger ? " mulmo-stagger" : " mulmo-intro";
+  return `${densityCls}${cardStyleCls}${introCls}`;
+};
+
+const renderFooter = (slideStyle: SlideStyleData): string =>
+  slideStyle?.footer ? `<p class="absolute bottom-2 right-4 text-xs text-d-dim font-body">${escapeHtml(slideStyle.footer)}</p>` : "";
+
+const renderReference = (reference: string | undefined): string =>
+  reference ? `<div class="mt-auto px-4 pb-2"><p class="text-sm text-d-muted font-body opacity-80">${escapeHtml(reference)}</p></div>` : "";
+
+const renderBrandingLayers = (theme: SlideTheme, slideStyle: SlideStyleData, branding: ResolvedBranding | undefined): { bg: string; logo: string } => {
+  if (!branding) return { bg: "", logo: "" };
+  const bgHex = sanitizeHex(slideStyle?.bgColor ?? theme.colors.bg);
+  return { bg: renderBrandingBackground(branding, bgHex), logo: renderBrandingLogo(branding) };
+};
+
+/** The branding background below, and the logo above, a layer holding the slide's own markup. */
+const wrapSlideRoot = (
+  rootCls: string,
+  inlineStyle: string,
+  brandingLayers: { bg: string; logo: string },
+  inner: string,
+): string => `<div class="${rootCls}"${inlineStyle}>
+${brandingLayers.bg}
+<div class="relative z-[1] flex flex-col flex-1">
+${inner}
+</div>
+${brandingLayers.logo}
+</div>`;
+
+/** The slide's root element: background, modifier classes, branding layers, content, reference and footer. */
+const renderSlideRoot = (
+  theme: SlideTheme,
+  slide: SlideLayout,
+  scopeClass: string,
+  content: string,
+  reference: string | undefined,
+  branding: ResolvedBranding | undefined,
+): string => {
+  const { bgCls, inlineStyle } = resolveSlideBackground(theme, slide.style, branding);
+  const rootCls = `${scopeClass ? `${scopeClass} ` : ""}relative overflow-hidden ${bgCls}${slideModifierClasses(theme, slide)} w-full h-full flex flex-col`;
+  const brandingLayers = renderBrandingLayers(theme, slide.style, branding);
+  const inner = `${content}
+${renderReference(reference)}
+${renderFooter(slide.style)}`;
+  return wrapSlideRoot(rootCls, inlineStyle, brandingLayers, inner);
+};
+
 /**
  * Everything a slide needs, without deciding whether it becomes a document or a fragment.
  * `scopeClass` goes on the slide's root element and its rules are written against it,
@@ -206,68 +286,15 @@ export const buildSlide = (
   const twConfig = buildTailwindConfig(theme);
   const cdnScripts = buildCdnScripts(theme, slide);
 
-  const slideStyle = slide.style;
-  const hasBgOpacity = branding?.backgroundImage?.bgOpacity !== undefined;
-
-  // Background resolution priority (any new field is optional; when absent the output is byte-identical to pre-extension behavior):
-  //   slide.style.bgGradient > theme.bgGradient > slide.style.bgColor > theme.colors.bg (via `bg-d-bg` class).
-  // hasBgOpacity (branding bg image with custom opacity) still suppresses background styling, as before.
-  let bgCls = "";
-  let inlineStyle = "";
-  if (!hasBgOpacity) {
-    const slideBgGradient = slideStyle?.bgGradient && isSafeCssBackground(slideStyle.bgGradient) ? slideStyle.bgGradient : undefined;
-    const themeBgGradient = !slideBgGradient && theme.bgGradient && isSafeCssBackground(theme.bgGradient) ? theme.bgGradient : undefined;
-    const bgGradient = slideBgGradient ?? themeBgGradient;
-    if (bgGradient) {
-      inlineStyle = ` style="background:${bgGradient}"`;
-    } else if (slideStyle?.bgColor) {
-      inlineStyle = ` style="background-color:#${sanitizeHex(slideStyle.bgColor)}"`;
-    } else {
-      bgCls = "bg-d-bg";
-    }
-  }
-
   // A standalone document holds one slide, so it passes no scope and the rules stay global.
   const ruleSets = buildSlideRuleSets(theme, slide, scopeClass ? `.${scopeClass}` : "");
-  const densityCls = slide.density === "compact" ? " density-compact" : "";
-  const cardStyleCls = theme.cardStyle === "glass" ? " card-glass" : "";
-
-  // Intro animation: opt-in CSS entrance preset. Without `staggerMs`, the whole slide animates as
-  // one block via `.mulmo-intro` on the slide root. With `staggerMs`, items in list-based layouts
-  // (anything with [data-mulmo-item-path]) animate sequentially via `.mulmo-stagger` + nth-child
-  // delays; the slide root itself stays static so the two animations don't compound.
-  const useStagger = slide.intro && slide.staggerMs !== undefined && slide.staggerMs > 0;
-  const introCls = !slide.intro ? "" : useStagger ? " mulmo-stagger" : " mulmo-intro";
-
-  const footer = slideStyle?.footer ? `<p class="absolute bottom-2 right-4 text-xs text-d-dim font-body">${escapeHtml(slideStyle.footer)}</p>` : "";
-  const referenceHtml = reference
-    ? `<div class="mt-auto px-4 pb-2"><p class="text-sm text-d-muted font-body opacity-80">${escapeHtml(reference)}</p></div>`
-    : "";
-
-  const bgHex = sanitizeHex(slideStyle?.bgColor ?? theme.colors.bg);
-  const brandingBg = branding ? renderBrandingBackground(branding, bgHex) : "";
-  const brandingLogo = branding ? renderBrandingLogo(branding) : "";
-
-  const body = `<div class="${scopeClass ? `${scopeClass} ` : ""}relative overflow-hidden ${bgCls}${densityCls}${cardStyleCls}${introCls} w-full h-full flex flex-col"${inlineStyle}>
-${brandingBg}
-<div class="relative z-[1] flex flex-col flex-1">
-${content}
-${referenceHtml}
-${footer}
-</div>
-${brandingLogo}
-</div>`;
+  const body = renderSlideRoot(theme, slide, scopeClass, content, reference, branding);
 
   return { body, ruleSets, twConfig, cdnScripts };
 };
 
-/** Generate a complete HTML document for a single slide */
-export const generateSlideHTML = (theme: SlideTheme, slide: SlideLayout, reference?: string, branding?: ResolvedBranding): string => {
-  const { body, ruleSets, twConfig, cdnScripts } = buildSlide(theme, slide, "", reference, branding);
-  const ruleSetStyles = ruleSets.map(styleTag).join("");
-  return `<!DOCTYPE html>
-<html lang="en" class="h-full">
-<head>
+/** The standalone document's `<head>`: Tailwind CDN and its runtime config, block runtimes, the page reset, and the slide's rule sets. */
+const renderDocumentHead = (twConfig: string, cdnScripts: string, ruleSets: string[]): string => `<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=1280">
 <script src="https://cdn.tailwindcss.com"></script>
@@ -275,8 +302,15 @@ export const generateSlideHTML = (theme: SlideTheme, slide: SlideLayout, referen
 ${cdnScripts}
 <style>
   html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; }
-</style>${ruleSetStyles}
-</head>
+</style>${ruleSets.map(styleTag).join("")}
+</head>`;
+
+/** Generate a complete HTML document for a single slide */
+export const generateSlideHTML = (theme: SlideTheme, slide: SlideLayout, reference?: string, branding?: ResolvedBranding): string => {
+  const { body, ruleSets, twConfig, cdnScripts } = buildSlide(theme, slide, "", reference, branding);
+  return `<!DOCTYPE html>
+<html lang="en" class="h-full">
+${renderDocumentHead(twConfig, cdnScripts, ruleSets)}
 <body class="h-full">
 ${body}
 </body>

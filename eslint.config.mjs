@@ -51,12 +51,24 @@ export default [
       "@typescript-eslint/no-unnecessary-condition": "off",
       "@typescript-eslint/no-unnecessary-type-conversion": "off",
       "@typescript-eslint/consistent-type-assertions": ["error", { assertionStyle: "never" }],
+      "max-lines-per-function": ["error", { max: 20, skipBlankLines: true, skipComments: true }],
       "no-restricted-syntax": [
         "error",
         { selector: "ForStatement", message: "Use forEach / map / filter / reduce instead of a for loop." },
         { selector: "ForInStatement", message: "Use Object.keys / Object.entries instead of for...in." },
       ],
     },
+  },
+  {
+    // These hold the exhaustive switches over every layout / every content block type: one case per
+    // member of the union, so splitting them buys no rule anyone can call, only an arbitrary seam.
+    // blocks.ts keeps a bound sized to its switch instead of none, so its other functions stay checked.
+    files: ["src/layouts/index.ts"],
+    rules: { "max-lines-per-function": "off" },
+  },
+  {
+    files: ["src/blocks.ts"],
+    rules: { "max-lines-per-function": ["error", { max: 32, skipBlankLines: true, skipComments: true }] },
   },
   {
     files: ["test/**/*.ts"],
