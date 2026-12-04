@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.0.0 — 2026-12-05
 
 ### Changed — default look (breaking for anyone pinning rendered output)
 
